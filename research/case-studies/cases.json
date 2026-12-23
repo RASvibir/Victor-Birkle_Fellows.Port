@@ -7,11 +7,11 @@
       "id": "case-myrizzume",
       "title": "MyRizzume",
       "url": "https://myrizzume.me",
-      "status": "in_progress",
+      "status": "orcid_published",
       "report_path": "research/case-studies/reports/case-myrizzume.md",
-      "orcid_eligibility": "unverified",
+      "orcid_eligibility": "verified",
       "focus": "Conversion funnel, resume throughput, & UX flow",
-      "next_action": "Collect stack details, baseline analytics, and problem/outcome notes"
+      "next_action": "Log first-party funnel analytics (paste/upload -> audit -> checkout) before next check-in"
     },
     {
       "id": "case-fieldpress",
