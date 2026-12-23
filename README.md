@@ -16,7 +16,7 @@ Push to `main` publishes the GitHub Pages site at the custom domain. Confirm a d
 - **Pilot + study v2:** confidence/ECE under dropout (underconfidence) and cue injection (overconfidence) — [study v2](research/study_v2.md), [pilot](research/pilot.md)
 - Investigation hub: [research/](research/)
 - Interactive diagnostic demos (DSP, offline telemetry, ISR/SPI conflict analysis)
-- Live shipped systems: [uXu](https://rasvibir.github.io/uXu/), [FieldPress](https://fieldpress-dusky.vercel.app)
+- Live shipped systems: [uXu](https://uxu.myrizzume.me), [FieldPress](https://fieldpress.myrizzume.me)
 - Work history with concrete numbers; education as-is
 
 ## Research takeaway
