@@ -1,0 +1,9 @@
+[project]
+name = "portfolio-orcid-mcp"
+version = "0.2.0"
+description = "Idempotent MCPServer v2 automation for portfolio and ORCID maintenance"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]>=2.0.0",
+    "httpx>=0.27.0",
+]

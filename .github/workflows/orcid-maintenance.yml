@@ -1,0 +1,29 @@
+name: Portfolio & ORCID Maintenance (Read-Only)
+
+on:
+  schedule:
+    - cron: "0 14 * * 0"   # Weekly Sunday 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  audit-and-sync:
+    runs-on: ubuntu-latest
+    env:
+      ORCID_ID: "0009-0001-5085-3496"
+      ORCID_PUBLIC_API_BASE: "https://pub.orcid.org/v3.0"
+      ORCID_PUBLIC_READ_TOKEN: ${{ secrets.ORCID_PUBLIC_READ_TOKEN }}
+      PORTFOLIO_ROOT: "${{ github.workspace }}/portfolio_orcid_mcp"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Install dependencies
+        working-directory: portfolio_orcid_mcp
+        run: uv sync
+      - name: Run read-only maintenance cycle
+        working-directory: portfolio_orcid_mcp
+        run: |
+          uv run python -c "import json, server; print(json.dumps(server.run_maintenance_cycle(dry_run=False), indent=2))"
