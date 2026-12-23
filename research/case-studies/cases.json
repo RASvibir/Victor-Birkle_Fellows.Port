@@ -1,0 +1,57 @@
+{
+  "owner": "Victor Birkle",
+  "orcid": "0009-0001-5085-3496",
+  "cadence": "bi-weekly",
+  "cases": [
+    {
+      "id": "case-myrizzume",
+      "title": "MyRizzume",
+      "url": "https://myrizzume.me",
+      "status": "in_progress",
+      "report_path": "research/case-studies/reports/case-myrizzume.md",
+      "orcid_eligibility": "unverified",
+      "focus": "Conversion funnel, resume throughput, & UX flow",
+      "next_action": "Collect stack details, baseline analytics, and problem/outcome notes"
+    },
+    {
+      "id": "case-fieldpress",
+      "title": "FieldPress",
+      "url": "https://fieldpress.studio",
+      "status": "proposed",
+      "report_path": "research/case-studies/reports/case-fieldpress.md",
+      "orcid_eligibility": "unverified",
+      "focus": "Publishing pipeline, latency, & Core Web Vitals",
+      "next_action": "Collect stack details, publishing speed, and traffic/export metrics"
+    },
+    {
+      "id": "case-imbrgr",
+      "title": "imbrgr",
+      "url": "https://imbrgr.vercel.app",
+      "status": "proposed",
+      "report_path": "research/case-studies/reports/case-imbrgr.md",
+      "orcid_eligibility": "unverified",
+      "focus": "Vercel deployment, asset handling, & error rate",
+      "next_action": "Collect build/deploy metrics, processing speed, and interaction data"
+    },
+    {
+      "id": "case-choreform",
+      "title": "ChoreForm",
+      "url": "https://choreform.org",
+      "status": "proposed",
+      "report_path": "research/case-studies/reports/case-choreform.md",
+      "orcid_eligibility": "unverified",
+      "focus": "State management, retention, & mobile/desktop UX",
+      "next_action": "Collect repeat-usage signals, device split, and sync architecture notes"
+    },
+    {
+      "id": "case-uxu-archive",
+      "title": "uXu (GitHub Archive)",
+      "url": "",
+      "status": "proposed",
+      "report_path": "research/case-studies/reports/case-uxu-archive.md",
+      "orcid_eligibility": "unverified",
+      "focus": "Post-mortem, architectural trade-offs, & lessons carried forward",
+      "next_action": "Add GitHub archive URL, archive reason, and carryover lessons"
+    }
+  ]
+}

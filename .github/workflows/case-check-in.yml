@@ -1,0 +1,38 @@
+name: Bi-Weekly Case Study Check-In
+
+on:
+  schedule:
+    - cron: "0 14 1,15 * *"   # 1st & 15th of each month at 14:00 UTC
+  push:
+    paths:
+      - "research/case-studies/reports/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate-and-export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Validate reports and export verified ORCID BibTeX
+        run: |
+          uv run python -c "
+          import json
+          from pathlib import Path
+          import sys
+          sys.path.insert(0, 'portfolio_orcid_mcp')
+          import case_tools
+          data = json.loads(Path('research/case-studies/cases.json').read_text())
+          for c in data['cases']:
+              print(case_tools.validate_case_report(c['id']))
+          print(case_tools.export_verified_orcid_bibtex())
+          "
+      - name: Commit updated tracker and BibTeX if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/case-studies/case-progress.md portfolio_orcid_mcp/exports/orcid_works.bib
+          git diff --cached --quiet || (git commit -m "chore: update case progress and verified ORCID bibtex" && git push)
