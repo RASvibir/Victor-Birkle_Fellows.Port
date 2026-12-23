@@ -2,7 +2,7 @@
 
 Personal portfolio for Victor E. Birkle III, highlighting research, engineering work, shipped systems, and professional experience. It emphasizes concrete evidence, methods, and outcomes.
 
-**Live site:** [https://myrizzume.me/](https://myrizzume.me/)
+**Live site:** [https://portfolio.myrizzume.me/](https://portfolio.myrizzume.me/)
 
 Push to `main` publishes the GitHub Pages site at the custom domain. Confirm a deploy with `?x=<timestamp>` rather than assuming the tab is current.
 
