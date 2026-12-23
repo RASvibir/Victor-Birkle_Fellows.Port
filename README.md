@@ -2,9 +2,9 @@
 
 Personal portfolio for Victor E. Birkle III, highlighting research, engineering work, shipped systems, and professional experience. It emphasizes concrete evidence, methods, and outcomes.
 
-**Live site:** [https://rasvibir.github.io/Victor-Birkle_Fellows.Port/](https://rasvibir.github.io/Victor-Birkle_Fellows.Port/)
+**Live site:** [https://myrizzume.me/](https://myrizzume.me/)
 
-Push to `main` publishes that URL (GitHub Pages). The github.io CDN caches HTML for about 10 minutes — confirm a deploy with `?x=<timestamp>` rather than assuming the tab is current.
+Push to `main` publishes the GitHub Pages site at the custom domain. Confirm a deploy with `?x=<timestamp>` rather than assuming the tab is current.
 
 **Companion to** [Victor-Birkle_Dev.Port](https://github.com/RASvibir/Victor-Birkle_Dev.Port) (generalist hiring site). This repo keeps a quieter, evidence-first framing.
 
