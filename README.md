@@ -1,6 +1,6 @@
 # Victor E. Birkle III — Fellows portfolio
 
-Portfolio aimed at research-readiness review (Anthropic Fellows Program and similar). Not a general software-engineering job board.
+Personal portfolio for Victor E. Birkle III, highlighting research, engineering work, shipped systems, and professional experience. It emphasizes concrete evidence, methods, and outcomes.
 
 **Live site:** [https://rasvibir.github.io/Victor-Birkle_Fellows.Port/](https://rasvibir.github.io/Victor-Birkle_Fellows.Port/)
 
@@ -29,7 +29,3 @@ Synthetic cue injection can create high-confidence errors. On CLINC150, neither 
 - ORCID: [orcid.org/0009-0001-5085-3496](https://orcid.org/0009-0001-5085-3496)
 - GitHub: [github.com/RASvibir](https://github.com/RASvibir)
 - LinkedIn: [linkedin.com/in/victor-birkle](https://linkedin.com/in/victor-birkle)
-
-## Open (for Victor, not the site)
-
-Confirm work authorization in US/UK/Canada for a 4-month Fellows term before treating this as a near-term application target.

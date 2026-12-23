@@ -100,6 +100,21 @@
       border-bottom: 1px solid var(--line);
       animation: rise 0.7s ease-out both;
     }
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 10rem;
+      align-items: center;
+      gap: 2rem;
+    }
+    .hero-photo {
+      display: block;
+      width: 10rem;
+      aspect-ratio: 1;
+      object-fit: cover;
+      border: 3px solid var(--surface);
+      border-radius: 50%;
+      box-shadow: 0 8px 24px rgb(26 35 50 / 14%);
+    }
     .hero h1 {
       font-family: Newsreader, Georgia, serif;
       font-weight: 600;
@@ -441,6 +456,8 @@
     @media (max-width: 720px) {
       nav { display: none; }
       .hero { padding-top: 3rem; }
+      .hero-layout { grid-template-columns: minmax(0, 1fr) 6rem; gap: 1rem; }
+      .hero-photo { width: 6rem; }
     }
   </style>
 </head>
@@ -461,15 +478,18 @@
 
   <main>
     <section class="hero">
-      <div class="wrap">
-        <h1>Victor E. Birkle III</h1>
-        <p class="framing">Software engineering and empirical diagnostics — taking ambiguous failure modes and making them measurable.</p>
-        <div class="hero-meta">
-          <a href="mailto:victor.birkle@students.maestrocollege.edu">victor.birkle@students.maestrocollege.edu</a>
-          <a href="https://orcid.org/0009-0001-5085-3496" target="_blank" rel="noopener noreferrer">ORCID 0009-0001-5085-3496</a>
-          <a href="https://github.com/RASvibir" target="_blank" rel="noopener noreferrer">github.com/RASvibir</a>
-          <a href="https://linkedin.com/in/victor-birkle" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <div class="wrap hero-layout">
+        <div>
+          <h1>Victor E. Birkle III</h1>
+          <p class="framing">Software engineering and empirical diagnostics — taking ambiguous failure modes and making them measurable.</p>
+          <div class="hero-meta">
+            <a href="mailto:victor.birkle@students.maestrocollege.edu">victor.birkle@students.maestrocollege.edu</a>
+            <a href="https://orcid.org/0009-0001-5085-3496" target="_blank" rel="noopener noreferrer">ORCID 0009-0001-5085-3496</a>
+            <a href="https://github.com/RASvibir" target="_blank" rel="noopener noreferrer">github.com/RASvibir</a>
+            <a href="https://linkedin.com/in/victor-birkle" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </div>
         </div>
+        <img class="hero-photo" src="assets/victor-birkle.png" alt="Portrait of Victor E. Birkle III" width="480" height="482" />
       </div>
     </section>
 
