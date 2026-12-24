@@ -23,6 +23,109 @@ class CaseToolsTests(unittest.TestCase):
         self.assertEqual(len(results), 5)
         self.assertTrue(all(result["ready_for_complete"] for result in results))
 
+    def test_orcid_intake_accepts_only_grounded_unverified_candidates(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            report_path = root / "case-report.md"
+            report_path.write_text(
+                "## Backend API Subdomain (Infrastructure)\n\n"
+                "## Sources/References\n"
+                "1. https://docs.example.test/architecture\n"
+                "2. https://status.example.test/\n",
+                encoding="utf-8",
+            )
+            case = {
+                "id": "case-test",
+                "title": "Test System",
+                "url": "https://example.test",
+                "focus": "Test focus",
+                "report_path": str(report_path),
+                "orcid_eligibility": "unverified",
+            }
+            cases_path = root / "cases.json"
+            cases_path.write_text(json.dumps({"cases": [case]}), encoding="utf-8")
+            intake_path = root / "orcid-intake.json"
+            intake_path.write_text(json.dumps({"candidates": [{
+                "case_id": "case-test",
+                "title": "Test System",
+                "canonical_url": "https://example.test",
+                "work_type": "software",
+                "short_description": "Test focus",
+                "external_identifier": {
+                    "type": "uri",
+                    "value": "https://example.test",
+                    "relationship": "self",
+                },
+                "sources": [
+                    {
+                        "title": "Architecture",
+                        "url": "https://docs.example.test/architecture",
+                        "accessed": "2026-12-24",
+                    },
+                    {
+                        "title": "Service status",
+                        "url": "https://status.example.test/",
+                        "accessed": "2026-12-24",
+                    },
+                ],
+                "review_status": "pending_human_review",
+            }]}), encoding="utf-8")
+
+            with (
+                patch.object(case_tools, "CASES_PATH", cases_path),
+                patch.object(case_tools, "ORCID_INTAKE_PATH", intake_path),
+            ):
+                result = json.loads(case_tools.validate_orcid_intake())
+
+        self.assertEqual(result["candidate_case_ids"], ["case-test"])
+        self.assertEqual(result["candidate_count"], 1)
+        self.assertEqual(result["review_status"], "pending_human_review")
+
+    def test_orcid_intake_rejects_verified_cases(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            report_path = root / "case-report.md"
+            report_path.write_text(
+                "## Backend API Subdomain (Infrastructure)\n\n"
+                "## Sources/References\n1. https://a.example.test\n2. https://b.example.test\n",
+                encoding="utf-8",
+            )
+            case = {
+                "id": "case-test",
+                "title": "Test System",
+                "url": "https://example.test",
+                "focus": "Test focus",
+                "report_path": str(report_path),
+                "orcid_eligibility": "verified",
+            }
+            cases_path = root / "cases.json"
+            cases_path.write_text(json.dumps({"cases": [case]}), encoding="utf-8")
+            intake_path = root / "orcid-intake.json"
+            intake_path.write_text(json.dumps({"candidates": [{
+                "case_id": "case-test",
+                "title": "Test System",
+                "canonical_url": "https://example.test",
+                "work_type": "software",
+                "short_description": "Test focus",
+                "external_identifier": {
+                    "type": "uri",
+                    "value": "https://example.test",
+                    "relationship": "self",
+                },
+                "sources": [
+                    {"title": "A", "url": "https://a.example.test", "accessed": "2026-12-24"},
+                    {"title": "B", "url": "https://b.example.test", "accessed": "2026-12-24"},
+                ],
+                "review_status": "pending_human_review",
+            }]}), encoding="utf-8")
+
+            with (
+                patch.object(case_tools, "CASES_PATH", cases_path),
+                patch.object(case_tools, "ORCID_INTAKE_PATH", intake_path),
+            ):
+                with self.assertRaisesRegex(ValueError, "must remain unverified"):
+                    case_tools.validate_orcid_intake()
+
     def test_report_validation_requires_two_distinct_citations_in_sources_section(self):
         with patch.object(case_tools, "CASES_PATH") as cases_path:
             cases_path.read_text.return_value = json.dumps({

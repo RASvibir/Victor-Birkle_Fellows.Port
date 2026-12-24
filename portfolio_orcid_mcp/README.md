@@ -8,7 +8,7 @@ uv run --project portfolio_orcid_mcp python portfolio_orcid_mcp/case_tools.py
 
 The default transport is stdio. The optional public read token is scoped to `/read-public`; public audits fetch one snapshot from `https://pub.orcid.org/v3.0/{ORCID_ID}/works`. The weekly GitHub Actions audit is read-only and has `contents: read`.
 
-The separate `orcid-publish.yml` workflow creates only missing works for cases whose `orcid_eligibility` is `verified` and whose reports pass validation. It matches existing works by exact title or canonical URL and never updates or deletes existing works. It runs weekly, after a successful monthly Gemini workflow, after case/report changes on `main`, or by manual dispatch.
+The separate `orcid-publish.yml` workflow creates only missing works for cases whose `orcid_eligibility` is `verified` and whose reports pass validation. It matches existing works by exact title or canonical URL and never updates or deletes existing works. It runs weekly, after either successful Gemini workflow, after case/report changes on `main`, or by manual dispatch. Gemini's biweekly ORCID intake file is for maintainer review only and does not authorize publishing.
 
 Before enabling writes, add `ORCID_MEMBER_TOKEN` as a repository Actions secret. It must come from the researcher's authorized ORCID 3-legged OAuth flow and include `/activities/update`. The secret is scoped to the publisher step only; it is not passed to Gemini or the read-only audit. The publisher uses the public works endpoint for duplicate checks, then posts a minimal `software` work with the case URL as its URI identifier.
 

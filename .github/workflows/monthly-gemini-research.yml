@@ -1,8 +1,8 @@
-name: Monthly External Benchmark Research
+name: Monthly Gemini External Benchmark Refresh
 
 on:
   schedule:
-    - cron: "0 14 1 * *"
+    - cron: "0 18 1 * *"
   workflow_dispatch:
 
 permissions:
@@ -34,16 +34,33 @@ jobs:
               }
             }
           prompt: |
-            Research recent public engineering standards or benchmark sources relevant to the five systems in research/case-studies/cases.json. Use the local case-study-steward stdio MCP server only for case context and validation. Update only research/case-studies/updates.md with dated external findings, source titles, HTTPS URLs, and access dates. Clearly label external benchmarks as external, and do not claim that any product meets a benchmark without first-party measurements. Do not change index.html, README.md, research/index.html, cases.json, reports, BibTeX, or ORCID records. If sources cannot be verified, make no edits and report that limitation.
-      - name: Commit only benchmark notes
+            Read research/case-studies/GEMINI_HANDOFF.md first. Research recent public standards and external benchmarks relevant to the five cases. Use only the read-only case-study-steward MCP tools for case context and validation. Update only research/case-studies/updates.md with source titles, publishers, versions/dates, HTTPS URLs, access dates, and carefully scoped findings. Do not claim any product meets an external benchmark without first-party measurements. Do not change reports, cases.json, ORCID intake, BibTeX, protected portfolio files, or ORCID records. If sources cannot be verified, make no edits and report the limitation.
+      - name: Enforce benchmark-note allowlist
         run: |
-          if git diff --quiet -- research/case-studies/updates.md; then
+          python - <<'PY'
+          import subprocess
+
+          status = subprocess.run(
+              ["git", "status", "--porcelain", "--untracked-files=all"],
+              check=True,
+              capture_output=True,
+              text=True,
+          ).stdout.splitlines()
+          changed = [line[3:] for line in status]
+          unexpected = sorted(set(changed) - {"research/case-studies/updates.md"})
+          if unexpected:
+              raise SystemExit("Changes outside the allowed path: " + ", ".join(unexpected))
+          if changed:
+              subprocess.run(["git", "add", "--", *sorted(set(changed))], check=True)
+          PY
+      - name: Commit benchmark notes
+        run: |
+          git diff --cached --check
+          if git diff --cached --quiet; then
             echo "No verified benchmark updates to commit."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add research/case-studies/updates.md
-          git diff --cached --check
           git commit -m "docs: update external benchmark notes"
           git push

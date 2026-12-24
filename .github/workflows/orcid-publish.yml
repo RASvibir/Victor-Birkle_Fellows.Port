@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
   workflow_run:
     workflows:
-      - Monthly External Benchmark Research
+      - Monthly Gemini External Benchmark Refresh
+      - Biweekly Gemini Case Study Reports
     types:
       - completed
 
