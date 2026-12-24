@@ -51,13 +51,13 @@
   },
   {
     "case_id": "case-choreform",
-    "title": "ChoreForm",
-    "canonical_url": "https://choreform.org",
+    "title": "Chloreform Studios",
+    "canonical_url": "https://chloreform.org",
     "work_type": "software",
     "short_description": "State management, retention, & mobile/desktop UX",
     "external_identifier": {
       "type": "uri",
-      "value": "https://choreform.org",
+      "value": "https://chloreform.org",
       "relationship": "self"
     },
     "sources": [
