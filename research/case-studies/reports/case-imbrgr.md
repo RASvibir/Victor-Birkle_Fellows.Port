@@ -2,25 +2,26 @@
 
 - **Live / Archive URL:** https://imbrgr.vercel.app
 - **Status:** proposed
+- **ORCID eligibility:** unverified
 - **Last Updated:** 2026-12-24
 
 ## Problem & Architecture
-*Describe what the system does, the tech stack, and the core engineering trade-offs.*
+The application is hosted on Vercel. Build/deploy behavior, asset handling, and production error-rate evidence have not been collected for this report.
 
 ## First-Party Analytics & Evidence (Verified by Victor)
-*List baseline vs. after metrics, sample sizes, and observation windows.*
+No first-party build, deployment, latency, asset, or error-rate measurements are recorded yet.
 
 ## External Industry Benchmarks (Separate from Personal Claims)
-*Cite public standards, Web Vitals thresholds, or comparable technical reports.*
+Use public Web Vitals guidance as an external benchmark, separately labeled from first-party measurements.
 
 ## Next-Interval Steering Experiment
-*One targeted UX, performance, or analytics change to test before the next check-in.*
+Collect build/deploy duration, asset delivery, interaction, and error-rate telemetry with a documented sample and observation window.
 
 ## Backend API Subdomain (Infrastructure)
-- **Endpoint:** `TBD — add per-domain api.* subdomain`
-- **Purpose:** `TBD`
-- **Health Check / Status:** `TBD`
+- **Endpoint:** Not verified; the Vercel application URL does not establish a separate API hostname.
+- **Purpose:** API subdomain placeholder; confirm the first-party hostname before documenting it as deployed.
+- **Health Check / Status:** Not verified.
 
 ## Sources/References
 1. https://web.dev/articles/vitals
-2. https://info.orcid.org/documentation/
+2. https://vercel.com/docs

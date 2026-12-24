@@ -6,6 +6,10 @@ on:
   push:
     paths:
       - "research/case-studies/reports/*.md"
+      - "research/case-studies/cases.json"
+      - "research/case-studies/report-template.md"
+      - "portfolio_orcid_mcp/case_tools.py"
+      - "scripts/advance-case.sh"
   workflow_dispatch:
 
 permissions:
@@ -17,18 +21,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-      - name: Validate reports and export verified ORCID BibTeX
+      - name: Validate reports and regenerate case exports
         run: |
           uv run python -c "
           import json
-          from pathlib import Path
           import sys
           sys.path.insert(0, 'portfolio_orcid_mcp')
           import case_tools
+          from pathlib import Path
           data = json.loads(Path('research/case-studies/cases.json').read_text())
+          failures = []
           for c in data['cases']:
-              print(case_tools.validate_case_report(c['id']))
-          print(case_tools.export_verified_orcid_bibtex())
+              result = json.loads(case_tools.validate_case_report(c['id']))
+              print(json.dumps(result))
+              if not result.get('ready_for_complete'):
+                  failures.append(c['id'])
+          if failures:
+              raise SystemExit('Incomplete case reports: ' + ', '.join(failures))
+          print(case_tools.sync_portfolio_data())
           "
       - name: Commit updated tracker and BibTeX if changed
         run: |

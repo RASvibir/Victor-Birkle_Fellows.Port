@@ -2,25 +2,26 @@
 
 - **Live / Archive URL:** https://fieldpress.studio
 - **Status:** proposed
+- **ORCID eligibility:** unverified
 - **Last Updated:** 2026-12-24
 
 ## Problem & Architecture
-*Describe what the system does, the tech stack, and the core engineering trade-offs.*
+FieldPress is tracked as a publishing system. The implementation stack and production measurements have not been verified for this case study; document them from first-party evidence before making performance claims.
 
 ## First-Party Analytics & Evidence (Verified by Victor)
-*List baseline vs. after metrics, sample sizes, and observation windows.*
+No first-party latency, traffic, publishing-speed, or export measurements are recorded yet.
 
 ## External Industry Benchmarks (Separate from Personal Claims)
-*Cite public standards, Web Vitals thresholds, or comparable technical reports.*
+Use public Web Vitals guidance as an external benchmark, separately labeled from first-party measurements.
 
 ## Next-Interval Steering Experiment
-*One targeted UX, performance, or analytics change to test before the next check-in.*
+Record a baseline for publishing completion time, latency, and Core Web Vitals with sample size and observation window.
 
 ## Backend API Subdomain (Infrastructure)
-- **Endpoint:** `TBD — add per-domain api.* subdomain`
-- **Purpose:** `TBD`
-- **Health Check / Status:** `TBD`
+- **Endpoint:** `https://api.fieldpress.studio` (configured hostname and DNS status require verification)
+- **Purpose:** Publishing pipeline API; details require first-party confirmation.
+- **Health Check / Status:** Not verified.
 
 ## Sources/References
 1. https://web.dev/articles/vitals
-2. https://info.orcid.org/documentation/
+2. https://developer.mozilla.org/en-US/docs/Web/Performance

@@ -2,25 +2,26 @@
 
 - **Live / Archive URL:** https://rasvibir.github.io/uXu/
 - **Status:** proposed
+- **ORCID eligibility:** unverified
 - **Last Updated:** 2026-12-24
 
 ## Problem & Architecture
-*Describe what the system does, the tech stack, and the core engineering trade-offs.*
+uXu is a static GitHub Pages archive at its canonical project URL. The report will capture the post-mortem, architectural trade-offs, and lessons carried forward; no backend service is documented.
 
 ## First-Party Analytics & Evidence (Verified by Victor)
-*List baseline vs. after metrics, sample sizes, and observation windows.*
+No first-party archive traffic or usage measurements are recorded yet.
 
 ## External Industry Benchmarks (Separate from Personal Claims)
-*Cite public standards, Web Vitals thresholds, or comparable technical reports.*
+Use public Web Vitals guidance as an external benchmark, separately labeled from first-party measurements.
 
 ## Next-Interval Steering Experiment
-*One targeted UX, performance, or analytics change to test before the next check-in.*
+Document why the system was archived, key architectural trade-offs, and which lessons carried into later work. Do not infer historical usage.
 
 ## Backend API Subdomain (Infrastructure)
-- **Endpoint:** `TBD — add per-domain api.* subdomain`
-- **Purpose:** `TBD`
-- **Health Check / Status:** `TBD`
+- **Endpoint:** Not applicable to the documented static GitHub Pages deployment; no separate API hostname is verified.
+- **Purpose:** No backend API is documented for this archive.
+- **Health Check / Status:** Static site availability only; no API health check is applicable.
 
 ## Sources/References
 1. https://web.dev/articles/vitals
-2. https://info.orcid.org/documentation/
+2. https://docs.github.com/en/pages

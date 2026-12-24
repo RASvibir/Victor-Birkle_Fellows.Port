@@ -1,4 +1,4 @@
-name: Portfolio & ORCID Maintenance (Read-Only)
+name: ORCID Public Registry Drift Audit (Read-Only)
 
 on:
   schedule:
@@ -6,8 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   audit-and-sync:
@@ -16,14 +15,15 @@ jobs:
       ORCID_ID: "0009-0001-5085-3496"
       ORCID_PUBLIC_API_BASE: "https://pub.orcid.org/v3.0"
       ORCID_PUBLIC_READ_TOKEN: ${{ secrets.ORCID_PUBLIC_READ_TOKEN }}
-      PORTFOLIO_ROOT: "${{ github.workspace }}/portfolio_orcid_mcp"
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v4
-      - name: Install dependencies
-        working-directory: portfolio_orcid_mcp
-        run: uv sync
-      - name: Run read-only maintenance cycle
-        working-directory: portfolio_orcid_mcp
+      - name: Fetch and report one public ORCID snapshot
         run: |
-          uv run python -c "import json, server; print(json.dumps(server.run_maintenance_cycle(dry_run=False), indent=2))"
+          uv run python -c "
+          import json
+          import sys
+          sys.path.insert(0, 'portfolio_orcid_mcp')
+          import case_tools
+          print(case_tools.audit_orcid_diff())
+          "
