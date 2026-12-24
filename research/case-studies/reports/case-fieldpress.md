@@ -22,6 +22,11 @@ Record a baseline for publishing completion time, latency, and Core Web Vitals w
 - **Purpose:** Publishing pipeline API; details require first-party confirmation.
 - **Health Check / Status:** Not verified.
 
+## Interval Test Log (2026-12-24 UTC)
+| Metric | Result | UTC window | Sample/denominator | Source and method | Caveats |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Baseline telemetry | `null` (unmeasured) | `TBD` | `null` | pending first-party export | Synthetic pipeline test — no fabricated numbers. |
+
 ## Sources/References
 1. https://web.dev/articles/vitals
 2. https://developer.mozilla.org/en-US/docs/Web/Performance

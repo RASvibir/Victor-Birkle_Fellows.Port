@@ -1,3 +1,102 @@
-{
-  "candidates": []
-}
+[
+  {
+    "case_id": "case-fieldpress",
+    "title": "FieldPress",
+    "canonical_url": "https://fieldpress.studio",
+    "work_type": "software",
+    "short_description": "Publishing pipeline, latency, & Core Web Vitals",
+    "external_identifier": {
+      "type": "uri",
+      "value": "https://fieldpress.studio",
+      "relationship": "self"
+    },
+    "sources": [
+      {
+        "title": "Core Web Vitals \u2014 web.dev",
+        "url": "https://web.dev/articles/vitals",
+        "accessed": "2026-12-24"
+      },
+      {
+        "title": "ORCID Public API Documentation",
+        "url": "https://info.orcid.org/documentation/",
+        "accessed": "2026-12-24"
+      }
+    ],
+    "review_status": "pending_human_review"
+  },
+  {
+    "case_id": "case-imbrgr",
+    "title": "imbrgr",
+    "canonical_url": "https://imbrgr.vercel.app",
+    "work_type": "software",
+    "short_description": "Vercel deployment, asset handling, & error rate",
+    "external_identifier": {
+      "type": "uri",
+      "value": "https://imbrgr.vercel.app",
+      "relationship": "self"
+    },
+    "sources": [
+      {
+        "title": "Core Web Vitals \u2014 web.dev",
+        "url": "https://web.dev/articles/vitals",
+        "accessed": "2026-12-24"
+      },
+      {
+        "title": "ORCID Public API Documentation",
+        "url": "https://info.orcid.org/documentation/",
+        "accessed": "2026-12-24"
+      }
+    ],
+    "review_status": "pending_human_review"
+  },
+  {
+    "case_id": "case-choreform",
+    "title": "ChoreForm",
+    "canonical_url": "https://choreform.org",
+    "work_type": "software",
+    "short_description": "State management, retention, & mobile/desktop UX",
+    "external_identifier": {
+      "type": "uri",
+      "value": "https://choreform.org",
+      "relationship": "self"
+    },
+    "sources": [
+      {
+        "title": "Core Web Vitals \u2014 web.dev",
+        "url": "https://web.dev/articles/vitals",
+        "accessed": "2026-12-24"
+      },
+      {
+        "title": "ORCID Public API Documentation",
+        "url": "https://info.orcid.org/documentation/",
+        "accessed": "2026-12-24"
+      }
+    ],
+    "review_status": "pending_human_review"
+  },
+  {
+    "case_id": "case-uxu-archive",
+    "title": "uXu (GitHub Archive)",
+    "canonical_url": "https://rasvibir.github.io/uXu/",
+    "work_type": "software",
+    "short_description": "Post-mortem, architectural trade-offs, & lessons carried forward",
+    "external_identifier": {
+      "type": "uri",
+      "value": "https://rasvibir.github.io/uXu/",
+      "relationship": "self"
+    },
+    "sources": [
+      {
+        "title": "Core Web Vitals \u2014 web.dev",
+        "url": "https://web.dev/articles/vitals",
+        "accessed": "2026-12-24"
+      },
+      {
+        "title": "ORCID Public API Documentation",
+        "url": "https://info.orcid.org/documentation/",
+        "accessed": "2026-12-24"
+      }
+    ],
+    "review_status": "pending_human_review"
+  }
+]

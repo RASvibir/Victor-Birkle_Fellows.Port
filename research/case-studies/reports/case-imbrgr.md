@@ -22,6 +22,11 @@ Collect build/deploy duration, asset delivery, interaction, and error-rate telem
 - **Purpose:** API subdomain placeholder; confirm the first-party hostname before documenting it as deployed.
 - **Health Check / Status:** Not verified.
 
+## Interval Test Log (2026-12-24 UTC)
+| Metric | Result | UTC window | Sample/denominator | Source and method | Caveats |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Baseline telemetry | `null` (unmeasured) | `TBD` | `null` | pending first-party export | Synthetic pipeline test — no fabricated numbers. |
+
 ## Sources/References
 1. https://web.dev/articles/vitals
 2. https://vercel.com/docs

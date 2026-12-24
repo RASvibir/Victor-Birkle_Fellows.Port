@@ -22,6 +22,11 @@ Document why the system was archived, key architectural trade-offs, and which le
 - **Purpose:** No backend API is documented for this archive.
 - **Health Check / Status:** Static site availability only; no API health check is applicable.
 
+## Interval Test Log (2026-12-24 UTC)
+| Metric | Result | UTC window | Sample/denominator | Source and method | Caveats |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Baseline telemetry | `null` (unmeasured) | `TBD` | `null` | pending first-party export | Synthetic pipeline test — no fabricated numbers. |
+
 ## Sources/References
 1. https://web.dev/articles/vitals
 2. https://docs.github.com/en/pages

@@ -22,6 +22,11 @@ Record repeat-usage signals, mobile/desktop UX, and synchronization behavior wit
 - **Purpose:** ChoreForm backend API; details require first-party confirmation.
 - **Health Check / Status:** Not verified.
 
+## Interval Test Log (2026-12-24 UTC)
+| Metric | Result | UTC window | Sample/denominator | Source and method | Caveats |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Baseline telemetry | `null` (unmeasured) | `TBD` | `null` | pending first-party export | Synthetic pipeline test — no fabricated numbers. |
+
 ## Sources/References
 1. https://web.dev/articles/vitals
 2. https://www.w3.org/TR/WCAG22/
