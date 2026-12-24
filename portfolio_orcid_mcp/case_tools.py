@@ -3,6 +3,7 @@ import os
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -22,6 +23,130 @@ PROGRESS_PATH = Path("research/case-studies/case-progress.md")
 BIB_OUT = Path("portfolio_orcid_mcp/exports/orcid_works.bib")
 ORCID_ID = os.getenv("ORCID_ID", "0009-0001-5085-3496")
 ORCID_PUBLIC_API_BASE = os.getenv("ORCID_PUBLIC_API_BASE", "https://pub.orcid.org/v3.0").rstrip("/")
+ORCID_MEMBER_API_BASE = "https://api.orcid.org/v3.0"
+
+
+def _fetch_public_orcid_works() -> dict:
+    if ORCID_PUBLIC_API_BASE != "https://pub.orcid.org/v3.0":
+        raise ValueError("ORCID_PUBLIC_API_BASE must be https://pub.orcid.org/v3.0.")
+    endpoint = f"{ORCID_PUBLIC_API_BASE}/{ORCID_ID}/works"
+    headers = {"Accept": "application/vnd.orcid+json"}
+    token = os.getenv("ORCID_PUBLIC_READ_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = Request(endpoint, headers=headers)
+    try:
+        with urlopen(request, timeout=20) as response:
+            snapshot = json.loads(response.read().decode("utf-8"))
+    except (HTTPError, URLError) as exc:
+        raise RuntimeError(f"Unable to fetch public ORCID works snapshot: {exc}") from exc
+    if not isinstance(snapshot, dict) or not isinstance(snapshot.get("group"), list):
+        raise RuntimeError("Public ORCID works response did not contain a valid group list.")
+    return snapshot
+
+
+def _url_value(value) -> str:
+    if isinstance(value, dict):
+        return value.get("value", "") or ""
+    return value if isinstance(value, str) else ""
+
+
+def _normalized_url(value: str) -> str:
+    parsed = urlparse(value.strip())
+    if parsed.scheme != "https" or not parsed.netloc:
+        return ""
+    return value.strip().rstrip("/").casefold()
+
+
+def _work_summaries(snapshot: dict) -> list[dict]:
+    return [
+        summary
+        for group in (snapshot.get("group") or [])
+        for summary in (group.get("work-summary") or [])
+    ]
+
+
+def _summary_title(summary: dict) -> str:
+    title = summary.get("title") or {}
+    title = title.get("title") or {}
+    value = title.get("value", "")
+    return value.strip().casefold() if isinstance(value, str) else ""
+
+
+def _summary_urls(summary: dict) -> set[str]:
+    urls = set()
+    url = _normalized_url(_url_value(summary.get("url")))
+    if url:
+        urls.add(url)
+    external_ids = (summary.get("external-ids") or {}).get("external-id") or []
+    for external_id in external_ids:
+        value = external_id.get("external-id-value", "")
+        external_url = _normalized_url(_url_value(external_id.get("external-id-url")))
+        if isinstance(value, str) and value.startswith("https://"):
+            normalized = _normalized_url(value)
+            if normalized:
+                urls.add(normalized)
+        if external_url:
+            urls.add(external_url)
+    return urls
+
+
+def _build_orcid_work(case: dict) -> dict:
+    url = case["url"]
+    if not isinstance(case.get("title"), str) or not case["title"].strip():
+        raise ValueError(f"Case {case['id']} needs a non-empty title.")
+    if not isinstance(case.get("focus"), str) or not case["focus"].strip():
+        raise ValueError(f"Case {case['id']} needs a non-empty work description.")
+    if not isinstance(url, str) or not _normalized_url(url):
+        raise ValueError(f"Case {case['id']} needs a valid HTTPS canonical URL.")
+    return {
+        "title": {"title": {"value": case["title"]}},
+        "type": "software",
+        "short-description": case["focus"],
+        "external-ids": {
+            "external-id": [{
+                "external-id-type": "uri",
+                "external-id-value": url,
+                "external-id-url": {"value": url},
+                "external-id-relationship": "self",
+            }]
+        },
+        "url": {"value": url},
+    }
+
+
+def _existing_work_match(case: dict, summaries: list[dict]) -> str | None:
+    title = case["title"].strip().casefold()
+    url = _normalized_url(case["url"])
+    for summary in summaries:
+        if title and _summary_title(summary) == title:
+            return "title"
+        if url and url in _summary_urls(summary):
+            return "url"
+    return None
+
+
+def _post_orcid_work(work: dict, token: str) -> dict:
+    request = Request(
+        f"{ORCID_MEMBER_API_BASE}/{ORCID_ID}/work",
+        data=json.dumps(work).encode("utf-8"),
+        headers={
+            "Accept": "application/vnd.orcid+json",
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/vnd.orcid+json",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(request, timeout=20) as response:
+            if response.status not in {200, 201}:
+                raise RuntimeError(f"ORCID Member API returned unexpected status {response.status}.")
+            return {
+                "status": response.status,
+                "location": response.headers.get("Location"),
+            }
+    except (HTTPError, URLError) as exc:
+        raise RuntimeError(f"ORCID Member API write failed: {exc}") from exc
 
 
 @mcp.tool()
@@ -111,30 +236,16 @@ def export_verified_orcid_bibtex() -> str:
 @mcp.tool()
 def audit_orcid_diff() -> str:
     """Fetch one public ORCID works snapshot and compare it with verified cases."""
-    if ORCID_PUBLIC_API_BASE != "https://pub.orcid.org/v3.0":
-        raise ValueError("ORCID_PUBLIC_API_BASE must be https://pub.orcid.org/v3.0.")
     endpoint = f"{ORCID_PUBLIC_API_BASE}/{ORCID_ID}/works"
-    headers = {"Accept": "application/vnd.orcid+json"}
-    token = os.getenv("ORCID_PUBLIC_READ_TOKEN")
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    request = Request(endpoint, headers=headers)
-    try:
-        with urlopen(request, timeout=20) as response:
-            snapshot = json.loads(response.read().decode("utf-8"))
-    except (HTTPError, URLError) as exc:
-        raise RuntimeError(f"Unable to fetch public ORCID works snapshot: {exc}") from exc
-
-    registry_titles = set()
-    for group in snapshot.get("group", []):
-        for work in group.get("work-summary", []):
-            title = work.get("title", {}).get("title", {}).get("value")
-            if title:
-                registry_titles.add(title.strip().casefold())
-
+    snapshot = _fetch_public_orcid_works()
+    summaries = _work_summaries(snapshot)
     data = json.loads(CASES_PATH.read_text(encoding="utf-8"))
     verified = [case for case in data["cases"] if case.get("orcid_eligibility") == "verified"]
-    missing = [case["id"] for case in verified if case["title"].strip().casefold() not in registry_titles]
+    missing = [
+        case["id"]
+        for case in verified
+        if _existing_work_match(case, summaries) is None
+    ]
     return json.dumps({
         "orcid_id": ORCID_ID,
         "snapshot_url": endpoint,
@@ -144,41 +255,83 @@ def audit_orcid_diff() -> str:
     }, indent=2)
 
 
+def _publish_verified_cases(verified: list[dict]) -> dict:
+    if not verified:
+        return {"created": [], "skipped": [], "verified_case_count": 0}
+
+    invalid_reports = []
+    for case in verified:
+        result = json.loads(validate_case_report(case["id"]))
+        if not result.get("ready_for_complete"):
+            invalid_reports.append(case["id"])
+    if invalid_reports:
+        raise RuntimeError(
+            "Verified cases failed report validation: " + ", ".join(invalid_reports)
+        )
+
+    snapshot = _fetch_public_orcid_works()
+    summaries = _work_summaries(snapshot)
+    candidates = []
+    skipped = []
+    for case in verified:
+        match = _existing_work_match(case, summaries)
+        if match:
+            skipped.append({"case_id": case["id"], "reason": f"existing {match} match"})
+        else:
+            candidates.append(case)
+
+    if not candidates:
+        return {
+            "created": [],
+            "skipped": skipped,
+            "verified_case_count": len(verified),
+        }
+
+    token = os.getenv("ORCID_MEMBER_TOKEN")
+    if not token:
+        raise RuntimeError(
+            "Missing ORCID_MEMBER_TOKEN. Add a Member API token with /activities/update "
+            "as the ORCID_MEMBER_TOKEN GitHub Actions secret."
+        )
+    if os.getenv("ORCID_MEMBER_API_BASE", ORCID_MEMBER_API_BASE).rstrip("/") != ORCID_MEMBER_API_BASE:
+        raise ValueError(f"ORCID_MEMBER_API_BASE must be {ORCID_MEMBER_API_BASE}.")
+
+    created = []
+    for case in candidates:
+        result = _post_orcid_work(_build_orcid_work(case), token)
+        created.append({"case_id": case["id"], **result})
+        summaries.append({
+            "title": {"title": {"value": case["title"]}},
+            "url": {"value": case["url"]},
+        })
+    return {
+        "created": created,
+        "skipped": skipped,
+        "verified_case_count": len(verified),
+    }
+
+
+def sync_verified_orcid_works() -> str:
+    """Create missing verified software works; never modify existing ORCID works."""
+    data = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    verified = [case for case in data["cases"] if case.get("orcid_eligibility") == "verified"]
+    return json.dumps(_publish_verified_cases(verified), indent=2)
+
+
 @mcp.tool()
-def push_orcid_member(work_json: str, human_approval: str) -> str:
-    """Publish one work only after explicit local approval and Member API credentials."""
+def push_orcid_member(case_id: str, human_approval: str) -> str:
+    """Publish one missing verified case after explicit local confirmation."""
     expected_approval = f"I approve publishing this work to ORCID {ORCID_ID}"
     if human_approval != expected_approval:
         raise PermissionError(f"Explicit confirmation must exactly match: {expected_approval}")
-    token = os.getenv("ORCID_MEMBER_TOKEN")
-    if not token:
-        raise RuntimeError("ORCID_MEMBER_TOKEN is required for a local, human-approved Member API write.")
-    api_base = os.getenv("ORCID_MEMBER_API_BASE", "https://api.orcid.org/v3.0").rstrip("/")
-    if api_base != "https://api.orcid.org/v3.0":
-        raise ValueError("ORCID_MEMBER_API_BASE must be https://api.orcid.org/v3.0.")
-    work = json.loads(work_json)
-    if not isinstance(work, dict) or not work:
-        raise ValueError("work_json must contain a non-empty ORCID work object.")
-
-    request = Request(
-        f"{api_base}/{ORCID_ID}/work",
-        data=json.dumps(work).encode("utf-8"),
-        headers={
-            "Accept": "application/vnd.orcid+json",
-            "Authorization": f"Bearer {token}",
-            "Content-Type": "application/vnd.orcid+json",
-        },
-        method="POST",
-    )
-    try:
-        with urlopen(request, timeout=20) as response:
-            return json.dumps({
-                "status": response.status,
-                "location": response.headers.get("Location"),
-                "orcid_id": ORCID_ID,
-            }, indent=2)
-    except (HTTPError, URLError) as exc:
-        raise RuntimeError(f"ORCID Member API write failed: {exc}") from exc
+    data = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    case = next((item for item in data["cases"] if item["id"] == case_id), None)
+    if case is None:
+        raise ValueError(f"Unknown case ID: {case_id}")
+    if case.get("orcid_eligibility") != "verified":
+        raise ValueError(f"Case {case_id} is not marked verified.")
+    result = _publish_verified_cases([case])
+    return json.dumps({"orcid_id": ORCID_ID, **result}, indent=2)
 
 
 if __name__ == "__main__":

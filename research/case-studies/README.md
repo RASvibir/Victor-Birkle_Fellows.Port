@@ -26,6 +26,8 @@ Run `scripts/advance-case.sh <case-id> [status]` to scaffold a missing report fr
 
 ## Read-only boundary and governance
 
-Automation may update generated case-study artifacts and the monthly benchmark update file. It must not overwrite the portfolio `index.html`, root `README.md`, or `research/index.html`. ORCID Actions use only `pub.orcid.org/v3.0` and never receive `ORCID_MEMBER_TOKEN`. Member API writes require local credentials, `/activities/update`, and an explicit human confirmation; the supported default publication route remains manual BibTeX import with visibility set by the record owner.
+Automation may update generated case-study artifacts and the monthly benchmark update file. It must not overwrite the portfolio `index.html`, root `README.md`, or `research/index.html`. The separate ORCID publisher may create a missing work only when its case is already marked `verified` and its report passes validation; it never edits or deletes existing works. Its `ORCID_MEMBER_TOKEN` Actions secret is available only to that publisher step, not to Gemini or the read-only audit. The token must be authorized for `/activities/update`. Manual BibTeX import remains available.
+
+Case eligibility is controlled by the repository maintainer. Gemini may not edit `cases.json` or promote a case to `verified`.
 
 Keep employment history separate from shipped-system case studies. External standards are references, not evidence that a product meets them.

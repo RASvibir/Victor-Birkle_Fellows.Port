@@ -51,6 +51,7 @@ class CaseToolsTests(unittest.TestCase):
         response_data = {"group": [{
             "work-summary": [{
                 "title": {"title": {"value": "MyRizzume"}},
+                "url": {"value": "https://myrizzume.me"},
             }]
         }]}
 
@@ -69,6 +70,109 @@ class CaseToolsTests(unittest.TestCase):
 
         self.assertEqual(result["verified_case_count"], 1)
         self.assertEqual(result["missing_verified_case_ids"], [])
+
+    def test_invalid_public_snapshot_fails_closed(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b"{}"
+
+        with patch.object(case_tools, "urlopen", return_value=FakeResponse()):
+            with self.assertRaisesRegex(RuntimeError, "valid group list"):
+                case_tools._fetch_public_orcid_works()
+
+    def test_publisher_adds_only_missing_verified_works(self):
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            report_path = root / "case-report.md"
+            report_path.write_text(
+                "# Test Case\n\n## Backend API Subdomain (Infrastructure)\n\n"
+                "## Sources/References\n1. https://source.example/a\n"
+                "2. https://source.example/b\n",
+                encoding="utf-8",
+            )
+            cases_path = root / "cases.json"
+            cases_path.write_text(json.dumps({"cases": [
+                {
+                    "id": "already-published",
+                    "title": "Already Published",
+                    "url": "https://existing.example",
+                    "status": "orcid_published",
+                    "report_path": str(report_path),
+                    "orcid_eligibility": "verified",
+                    "focus": "Existing work",
+                },
+                {
+                    "id": "new-verified",
+                    "title": "New Verified Work",
+                    "url": "https://new.example",
+                    "status": "complete",
+                    "report_path": str(report_path),
+                    "orcid_eligibility": "verified",
+                    "focus": "New work",
+                },
+                {
+                    "id": "unverified",
+                    "title": "Unverified Work",
+                    "url": "https://unverified.example",
+                    "status": "proposed",
+                    "report_path": str(report_path),
+                    "orcid_eligibility": "unverified",
+                    "focus": "Not eligible",
+                },
+            ]}), encoding="utf-8")
+
+            class FakeResponse:
+                def __init__(self, body=b"", status=200, headers=None):
+                    self.body = body
+                    self.status = status
+                    self.headers = headers or {}
+
+                def __enter__(self):
+                    return self
+
+                def __exit__(self, *_args):
+                    return False
+
+                def read(self):
+                    return self.body
+
+            snapshot = {"group": [{
+                "work-summary": [{
+                    "title": {"title": {"value": "Already Published"}},
+                    "url": {"value": "https://existing.example"},
+                }]
+            }]}
+            with (
+                patch.object(case_tools, "CASES_PATH", cases_path),
+                patch.object(
+                    case_tools,
+                    "urlopen",
+                    side_effect=[
+                        FakeResponse(json.dumps(snapshot).encode("utf-8")),
+                        FakeResponse(status=201, headers={"Location": "https://api.orcid.org/v3.0/works/123"}),
+                    ],
+                ) as open_url,
+                patch.dict(os.environ, {"ORCID_MEMBER_TOKEN": "test-token"}),
+            ):
+                result = json.loads(case_tools.sync_verified_orcid_works())
+
+        self.assertEqual([item["case_id"] for item in result["created"]], ["new-verified"])
+        self.assertEqual([item["case_id"] for item in result["skipped"]], ["already-published"])
+        write_request = open_url.call_args_list[1].args[0]
+        self.assertEqual(write_request.get_method(), "POST")
+        self.assertEqual(write_request.get_header("Authorization"), "Bearer test-token")
+        payload = json.loads(write_request.data)
+        self.assertEqual(payload["type"], "software")
+        self.assertEqual(
+            payload["external-ids"]["external-id"][0]["external-id-value"],
+            "https://new.example",
+        )
 
     def test_member_api_write_requires_explicit_confirmation(self):
         with self.assertRaises(PermissionError):

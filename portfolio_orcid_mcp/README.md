@@ -6,11 +6,17 @@ The MCP server exposes local case progress, report validation, deterministic exp
 uv run --project portfolio_orcid_mcp python portfolio_orcid_mcp/case_tools.py
 ```
 
-The default transport is stdio. The optional public read token is scoped to `/read-public`; public audits fetch one snapshot from `https://pub.orcid.org/v3.0/{ORCID_ID}/works`. The weekly GitHub Actions audit has `contents: read`, may receive only `ORCID_PUBLIC_READ_TOKEN`, and never receives a Member API token.
+The default transport is stdio. The optional public read token is scoped to `/read-public`; public audits fetch one snapshot from `https://pub.orcid.org/v3.0/{ORCID_ID}/works`. The weekly GitHub Actions audit is read-only and has `contents: read`.
 
-`push_orcid_member` requires a local `ORCID_MEMBER_TOKEN`, `ORCID_MEMBER_API_BASE=https://api.orcid.org/v3.0`, a valid ORCID work object, and the exact confirmation `I approve publishing this work to ORCID 0009-0001-5085-3496`. It is not called by CI. Member credentials must never be added to GitHub Actions secrets or logs. Direct writes also require a token authorized for `/activities/update`.
+The separate `orcid-publish.yml` workflow creates only missing works for cases whose `orcid_eligibility` is `verified` and whose reports pass validation. It matches existing works by exact title or canonical URL and never updates or deletes existing works. It runs weekly, after a successful monthly Gemini workflow, after case/report changes on `main`, or by manual dispatch.
 
-The generated BibTeX file is an export for human review and manual import; it contains only cases marked `verified`. No automated job writes ORCID records.
+Before enabling writes, add `ORCID_MEMBER_TOKEN` as a repository Actions secret. It must come from the researcher's authorized ORCID 3-legged OAuth flow and include `/activities/update`. The secret is scoped to the publisher step only; it is not passed to Gemini or the read-only audit. The publisher uses the public works endpoint for duplicate checks, then posts a minimal `software` work with the case URL as its URI identifier.
+
+Set the ORCID record's default visibility to **Everyone** before enabling publication if that is the intended visibility; the workflow does not change record visibility. Until the Actions secret is configured, a run that finds a missing verified work fails with setup instructions rather than silently skipping the write.
+
+See the [ORCID work API schema and POST/PUT contract](https://github.com/ORCID/ORCID-Source/blob/main/orcid-api-web/tutorial/works.md).
+
+`push_orcid_member` remains available for explicitly confirmed local writes. The generated BibTeX file remains an alternative human-review/manual-import path, and contains only cases marked `verified`.
 
 ## Environment variables
 
@@ -19,6 +25,6 @@ The generated BibTeX file is an export for human review and manual import; it co
 | `ORCID_ID` | Public ORCID identifier; defaults to `0009-0001-5085-3496`. |
 | `ORCID_PUBLIC_API_BASE` | Read-only public API base; defaults to `https://pub.orcid.org/v3.0`. |
 | `ORCID_PUBLIC_READ_TOKEN` | Optional `/read-public` token for public API calls. |
-| `ORCID_MEMBER_API_BASE` | Local-only Member API base; must be `https://api.orcid.org/v3.0`. |
-| `ORCID_MEMBER_TOKEN` | Local-only credential for explicit `/activities/update` writes. Never set in CI. |
+| `ORCID_MEMBER_API_BASE` | Member API base; must be `https://api.orcid.org/v3.0`. |
+| `ORCID_MEMBER_TOKEN` | Repository Actions secret used only by the verified-work publisher; requires `/activities/update`. |
 | `GEMINI_API_KEY` | GitHub Actions secret used by the monthly external benchmark research workflow. |

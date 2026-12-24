@@ -27,6 +27,7 @@ The progression script scaffolds a missing report and regenerates tracker/export
 | `case-check-in.yml` | Bi-weekly schedule, report/case/template/tool changes, or manual dispatch | Validate the infrastructure and source-citation gate for every report; regenerate and commit only the tracker and verified BibTeX export. |
 | `orcid-maintenance.yml` | Weekly schedule or manual dispatch | Fetch exactly one public ORCID works snapshot and report drift against verified cases. It is read-only and has no Member API token. |
 | `monthly-gemini-research.yml` | Monthly schedule or manual dispatch | Use `GEMINI_API_KEY` and the local stdio MCP server to record sourced external benchmarks only in `research/case-studies/updates.md`. It must not update resume claims, case metrics, or ORCID records. |
+| `orcid-publish.yml` | Weekly schedule, case/report changes on `main`, successful monthly Gemini run, or manual dispatch | Create missing verified works only. It never updates or deletes existing works and receives the Member token only in its publisher step. |
 
 ## ORCID integration
 
@@ -34,8 +35,11 @@ ORCID iD: `0009-0001-5085-3496`.
 
 - Public reads use `https://pub.orcid.org/v3.0`, optionally with an `ORCID_PUBLIC_READ_TOKEN` scoped to `/read-public`.
 - Member writes use `https://api.orcid.org/v3.0` and require researcher authorization through 3-legged OAuth with `/activities/update`.
-- `ORCID_MEMBER_TOKEN` is local-only and must never be configured in GitHub Actions.
-- Default synchronization is a manual review/import of the generated verified-only BibTeX file. Any direct Member API write requires explicit human confirmation.
+- `ORCID_MEMBER_TOKEN` is a repository Actions secret used only by `orcid-publish.yml`; it is never provided to Gemini or the read-only audit.
+- The publisher reads only cases already marked `verified`, validates their reports, compares title/URL against one public works snapshot, and adds only missing entries. It never modifies or deletes existing works.
+- Set the ORCID record's default visibility to `Everyone` before enabling publication when that is the intended visibility; the workflow does not change visibility.
+- Case eligibility is controlled by the repository maintainer; Gemini cannot edit `cases.json` or promote a case to `verified`.
+- The generated verified-only BibTeX file remains available for manual review/import.
 
 ## Evidence and governance
 
@@ -48,6 +52,6 @@ Keep first-party facts separate from external standards. Reports should state sa
 | `ORCID_ID` | Public identifier; `0009-0001-5085-3496`. |
 | `ORCID_PUBLIC_API_BASE` | Read-only base; `https://pub.orcid.org/v3.0`. |
 | `ORCID_PUBLIC_READ_TOKEN` | Optional `/read-public` token for public audits. |
-| `ORCID_MEMBER_API_BASE` | Local-only Member API; `https://api.orcid.org/v3.0`. |
-| `ORCID_MEMBER_TOKEN` | Local-only `/activities/update` credential; never in CI. |
+| `ORCID_MEMBER_API_BASE` | Member API; `https://api.orcid.org/v3.0`. |
+| `ORCID_MEMBER_TOKEN` | Actions secret for the dedicated publisher only; requires `/activities/update`. |
 | `GEMINI_API_KEY` | GitHub secret for monthly external benchmark research; rotate if exposed in logs. |
