@@ -1,0 +1,88 @@
+name: Biweekly Gemini Case Study Reports
+
+on:
+  schedule:
+    - cron: "0 15 1,15 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+      - name: Review case evidence and prepare report updates
+        uses: google-github-actions/run-gemini-cli@v1
+        with:
+          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
+          settings: |
+            {
+              "mcpServers": {
+                "case-study-steward": {
+                  "command": "uv",
+                  "args": [
+                    "run",
+                    "--project",
+                    "portfolio_orcid_mcp",
+                    "python",
+                    "portfolio_orcid_mcp/case_tools.py"
+                  ]
+                }
+              }
+            }
+          prompt: |
+            Read research/case-studies/GEMINI_HANDOFF.md and research/case-studies/cases.json first. Review each report and any evidence explicitly provided in the repository. Update only report files and research/case-studies/orcid-intake.json. Use only the read-only MCP tools list_case_progression and validate_case_report. Follow the handoff's evidence, measurement, citation, and ORCID intake contracts. Do not invent first-party metrics, change case identity/status/ORCID eligibility, or access ORCID APIs. Do not call MCP sync/export or Member API tools. If evidence is insufficient, leave the claim unmeasured and state the missing input in the report; do not make unsupported changes.
+      - name: Validate report and ORCID intake outputs and enforce file allowlist
+        run: |
+          python - <<'PY'
+          import json
+          import subprocess
+          import sys
+          from pathlib import Path
+
+          sys.path.insert(0, "portfolio_orcid_mcp")
+          import case_tools
+
+          cases = json.loads(Path("research/case-studies/cases.json").read_text(encoding="utf-8"))["cases"]
+          allowed = {case["report_path"] for case in cases}
+          allowed.add("research/case-studies/orcid-intake.json")
+
+          failures = []
+          for case in cases:
+              result = json.loads(case_tools.validate_case_report(case["id"]))
+              print(json.dumps(result))
+              if not result.get("ready_for_complete"):
+                  failures.append(f"Report completion gate failed: {case['id']}")
+
+          print(case_tools.validate_orcid_intake())
+
+          if failures:
+              raise SystemExit("\n".join(failures))
+
+          status = subprocess.run(
+              ["git", "status", "--porcelain", "--untracked-files=all"],
+              check=True,
+              capture_output=True,
+              text=True,
+          ).stdout.splitlines()
+          changed = [line[3:] for line in status]
+          unexpected = sorted(set(changed) - allowed)
+          if unexpected:
+              raise SystemExit("Changes outside the allowed paths: " + ", ".join(unexpected))
+          if changed:
+              subprocess.run(["git", "add", "--", *sorted(set(changed))], check=True)
+          PY
+      - name: Commit approved case-study outputs
+        run: |
+          git diff --cached --check
+          if git diff --cached --quiet; then
+            echo "No case-study updates to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update biweekly case studies"
+          git push

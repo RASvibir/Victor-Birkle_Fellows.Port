@@ -21,6 +21,7 @@ except ModuleNotFoundError:
 CASES_PATH = Path("research/case-studies/cases.json")
 PROGRESS_PATH = Path("research/case-studies/case-progress.md")
 BIB_OUT = Path("portfolio_orcid_mcp/exports/orcid_works.bib")
+ORCID_INTAKE_PATH = Path("research/case-studies/orcid-intake.json")
 ORCID_ID = os.getenv("ORCID_ID", "0009-0001-5085-3496")
 ORCID_PUBLIC_API_BASE = os.getenv("ORCID_PUBLIC_API_BASE", "https://pub.orcid.org/v3.0").rstrip("/")
 ORCID_MEMBER_API_BASE = "https://api.orcid.org/v3.0"
@@ -188,6 +189,102 @@ def validate_case_report(case_id: str) -> str:
         "has_sources_heading": sources is not None,
         "https_citation_count": len(urls),
         "ready_for_complete": passed,
+    }, indent=2)
+
+
+def validate_orcid_intake() -> str:
+    """Validate Gemini's pending ORCID candidates against case identity and report sources."""
+    data = json.loads(CASES_PATH.read_text(encoding="utf-8"))
+    cases = {case["id"]: case for case in data["cases"]}
+    intake = json.loads(ORCID_INTAKE_PATH.read_text(encoding="utf-8"))
+    if not isinstance(intake, dict) or set(intake) != {"candidates"}:
+        raise ValueError("ORCID intake must contain only a candidates field.")
+    if not isinstance(intake["candidates"], list):
+        raise ValueError("ORCID intake candidates must be a list.")
+
+    required_fields = {
+        "case_id", "title", "canonical_url", "work_type", "short_description",
+        "external_identifier", "sources", "review_status",
+    }
+    seen_case_ids = set()
+    for index, candidate in enumerate(intake["candidates"]):
+        label = f"ORCID candidate {index}"
+        if not isinstance(candidate, dict) or set(candidate) != required_fields:
+            raise ValueError(f"{label} has an invalid shape.")
+        case_id = candidate["case_id"]
+        if not isinstance(case_id, str) or case_id not in cases:
+            raise ValueError(f"{label} references an unknown case.")
+        if case_id in seen_case_ids:
+            raise ValueError(f"ORCID intake contains duplicate case {case_id}.")
+        seen_case_ids.add(case_id)
+
+        case = cases[case_id]
+        if case.get("orcid_eligibility") != "unverified":
+            raise ValueError(f"ORCID candidate {case_id} must remain unverified.")
+        if (
+            candidate["title"] != case["title"]
+            or candidate["canonical_url"] != case["url"]
+            or candidate["short_description"] != case["focus"]
+            or candidate["work_type"] != "software"
+            or candidate["review_status"] != "pending_human_review"
+        ):
+            raise ValueError(f"ORCID candidate {case_id} identity or review status differs from cases.json.")
+        if candidate["external_identifier"] != {
+            "type": "uri",
+            "value": case["url"],
+            "relationship": "self",
+        }:
+            raise ValueError(f"ORCID candidate {case_id} has an invalid external identifier.")
+
+        report_result = json.loads(validate_case_report(case_id))
+        if not report_result.get("ready_for_complete"):
+            raise ValueError(f"ORCID candidate {case_id} report does not pass validation.")
+        report = Path(case["report_path"]).read_text(encoding="utf-8")
+        source_section = re.search(
+            r"^##\s+(?:Sources/References|Sources|References)\s*$"
+            r"(.*?)(?=^##\s+|\Z)",
+            report,
+            re.M | re.S,
+        )
+        report_urls = {
+            url.rstrip(".,;:").rstrip("/")
+            for url in re.findall(r"https://[^\s)\]>]+", source_section.group(1))
+        } if source_section else set()
+
+        sources = candidate["sources"]
+        if not isinstance(sources, list) or len(sources) < 2:
+            raise ValueError(f"ORCID candidate {case_id} requires at least two report sources.")
+        source_urls = []
+        for source in sources:
+            if (
+                not isinstance(source, dict)
+                or set(source) != {"title", "url", "accessed"}
+                or not all(
+                    isinstance(source.get(key), str) and source[key].strip()
+                    for key in ("title", "url", "accessed")
+                )
+            ):
+                raise ValueError(f"ORCID candidate {case_id} contains a malformed source.")
+            parsed_url = urlparse(source["url"])
+            if parsed_url.scheme != "https" or not parsed_url.netloc:
+                raise ValueError(f"ORCID candidate {case_id} source URLs must use HTTPS.")
+            if source["url"].rstrip("/") not in report_urls:
+                raise ValueError(f"ORCID candidate {case_id} source URL is absent from its report.")
+            try:
+                if datetime.strptime(source["accessed"], "%Y-%m-%d").date().isoformat() != source["accessed"]:
+                    raise ValueError("Access date must use YYYY-MM-DD.")
+            except ValueError as exc:
+                raise ValueError(
+                    f"ORCID candidate {case_id} source access dates must use YYYY-MM-DD."
+                ) from exc
+            source_urls.append(source["url"].rstrip("/"))
+        if len(set(source_urls)) < 2:
+            raise ValueError(f"ORCID candidate {case_id} requires two distinct HTTPS sources.")
+
+    return json.dumps({
+        "candidate_count": len(intake["candidates"]),
+        "candidate_case_ids": sorted(seen_case_ids),
+        "review_status": "pending_human_review",
     }, indent=2)
 
 

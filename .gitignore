@@ -12,6 +12,7 @@
 .env.*
 .venv/
 .venv-encoder/
+.gemini/
 __pycache__/
 *.pyc
 research/code/out/

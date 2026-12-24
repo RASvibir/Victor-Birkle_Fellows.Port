@@ -26,8 +26,9 @@ The progression script scaffolds a missing report and regenerates tracker/export
 | --- | --- | --- |
 | `case-check-in.yml` | Bi-weekly schedule, report/case/template/tool changes, or manual dispatch | Validate the infrastructure and source-citation gate for every report; regenerate and commit only the tracker and verified BibTeX export. |
 | `orcid-maintenance.yml` | Weekly schedule or manual dispatch | Fetch exactly one public ORCID works snapshot and report drift against verified cases. It is read-only and has no Member API token. |
-| `monthly-gemini-research.yml` | Monthly schedule or manual dispatch | Use `GEMINI_API_KEY` and the local stdio MCP server to record sourced external benchmarks only in `research/case-studies/updates.md`. It must not update resume claims, case metrics, or ORCID records. |
-| `orcid-publish.yml` | Weekly schedule, case/report changes on `main`, successful monthly Gemini run, or manual dispatch | Create missing verified works only. It never updates or deletes existing works and receives the Member token only in its publisher step. |
+| `biweekly-gemini-case-studies.yml` | 1st and 15th monthly or manual dispatch | Use `GEMINI_API_KEY` and read-only case context to update reports and prepare `orcid-intake.json`; never change `cases.json` or ORCID eligibility. |
+| `monthly-gemini-research.yml` | Monthly schedule or manual dispatch | Record sourced external benchmarks only in `research/case-studies/updates.md`. It must not update reports, case metrics, or ORCID records. |
+| `orcid-publish.yml` | Weekly schedule, case/report changes on `main`, successful Gemini run, or manual dispatch | Create missing verified works only. It never updates or deletes existing works and receives the Member token only in its publisher step. |
 
 ## ORCID integration
 
@@ -55,4 +56,4 @@ Keep first-party facts separate from external standards. Reports should state sa
 | `ORCID_MEMBER_API_BASE` | Member API; `https://api.orcid.org/v3.0`. |
 | `ORCID_MEMBER_TOKEN` | Actions secret for the dedicated publisher only; requires `/activities/update`. |
 | `ORCID_DEFAULT_VISIBILITY` | Actions variable `public`, set only after the ORCID account default is set to Everyone. |
-| `GEMINI_API_KEY` | GitHub secret for monthly external benchmark research; rotate if exposed in logs. |
+| `GEMINI_API_KEY` | GitHub secret for biweekly case studies and monthly external benchmark research; rotate if exposed in logs. |
