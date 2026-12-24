@@ -16,6 +16,11 @@
 ## Next-Interval Steering Experiment
 *One targeted UX, performance, or analytics change to test before the next check-in.*
 
+## Backend API Subdomain (Infrastructure)
+- **Endpoint:** `TBD — record the first-party api.* hostname when verified`
+- **Purpose:** `TBD — document the API responsibility`
+- **Health Check / Status:** `Not verified`
+
 ## Sources/References
 1. https://web.dev/articles/vitals
-2. https://info.orcid.org/documentation/
+2. https://developer.mozilla.org/en-US/docs/Web/Performance

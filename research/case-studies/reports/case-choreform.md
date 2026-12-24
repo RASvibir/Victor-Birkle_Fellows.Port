@@ -2,25 +2,26 @@
 
 - **Live / Archive URL:** https://choreform.org
 - **Status:** proposed
+- **ORCID eligibility:** unverified
 - **Last Updated:** 2026-12-24
 
 ## Problem & Architecture
-*Describe what the system does, the tech stack, and the core engineering trade-offs.*
+ChoreForm is tracked as a chore-management system. Its implementation and production architecture have not been verified in this report.
 
 ## First-Party Analytics & Evidence (Verified by Victor)
-*List baseline vs. after metrics, sample sizes, and observation windows.*
+No first-party retention, device-split, synchronization, or interaction measurements are recorded yet.
 
 ## External Industry Benchmarks (Separate from Personal Claims)
-*Cite public standards, Web Vitals thresholds, or comparable technical reports.*
+Use public Web Vitals guidance as an external benchmark, separately labeled from first-party measurements.
 
 ## Next-Interval Steering Experiment
-*One targeted UX, performance, or analytics change to test before the next check-in.*
+Record repeat-usage signals, mobile/desktop UX, and synchronization behavior with a documented sample and observation window.
 
 ## Backend API Subdomain (Infrastructure)
-- **Endpoint:** `TBD — add per-domain api.* subdomain`
-- **Purpose:** `TBD`
-- **Health Check / Status:** `TBD`
+- **Endpoint:** `https://api.choreform.org` (configured hostname and DNS status require verification)
+- **Purpose:** ChoreForm backend API; details require first-party confirmation.
+- **Health Check / Status:** Not verified.
 
 ## Sources/References
 1. https://web.dev/articles/vitals
-2. https://info.orcid.org/documentation/
+2. https://www.w3.org/TR/WCAG22/
