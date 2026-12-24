@@ -37,7 +37,7 @@ ORCID iD: `0009-0001-5085-3496`.
 - Member writes use `https://api.orcid.org/v3.0` and require researcher authorization through 3-legged OAuth with `/activities/update`.
 - `ORCID_MEMBER_TOKEN` is a repository Actions secret used only by `orcid-publish.yml`; it is never provided to Gemini or the read-only audit.
 - The publisher reads only cases already marked `verified`, validates their reports, compares title/URL against one public works snapshot, and adds only missing entries. It never modifies or deletes existing works.
-- Set the ORCID record's default visibility to `Everyone` before enabling publication when that is the intended visibility; the workflow does not change visibility.
+- The ORCID API ignores visibility in write payloads and uses the record's default. Set the ORCID account default to `Everyone`, then set the repository Actions variable `ORCID_DEFAULT_VISIBILITY=public`; the workflow requires this confirmation and does not change the account setting.
 - Case eligibility is controlled by the repository maintainer; Gemini cannot edit `cases.json` or promote a case to `verified`.
 - The generated verified-only BibTeX file remains available for manual review/import.
 
@@ -54,4 +54,5 @@ Keep first-party facts separate from external standards. Reports should state sa
 | `ORCID_PUBLIC_READ_TOKEN` | Optional `/read-public` token for public audits. |
 | `ORCID_MEMBER_API_BASE` | Member API; `https://api.orcid.org/v3.0`. |
 | `ORCID_MEMBER_TOKEN` | Actions secret for the dedicated publisher only; requires `/activities/update`. |
+| `ORCID_DEFAULT_VISIBILITY` | Actions variable `public`, set only after the ORCID account default is set to Everyone. |
 | `GEMINI_API_KEY` | GitHub secret for monthly external benchmark research; rotate if exposed in logs. |

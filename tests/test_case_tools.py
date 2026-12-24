@@ -158,7 +158,10 @@ class CaseToolsTests(unittest.TestCase):
                         FakeResponse(status=201, headers={"Location": "https://api.orcid.org/v3.0/works/123"}),
                     ],
                 ) as open_url,
-                patch.dict(os.environ, {"ORCID_MEMBER_TOKEN": "test-token"}),
+                patch.dict(os.environ, {
+                    "ORCID_MEMBER_TOKEN": "test-token",
+                    "ORCID_DEFAULT_VISIBILITY": "public",
+                }),
             ):
                 result = json.loads(case_tools.sync_verified_orcid_works())
 
@@ -173,6 +176,26 @@ class CaseToolsTests(unittest.TestCase):
             payload["external-ids"]["external-id"][0]["external-id-value"],
             "https://new.example",
         )
+
+    def test_publisher_requires_visibility_confirmation_before_writing(self):
+        class FakeResponse:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+            def read(self):
+                return b'{"group": []}'
+
+        with (
+            patch.object(case_tools, "urlopen", return_value=FakeResponse()) as open_url,
+            patch.dict(os.environ, {"ORCID_DEFAULT_VISIBILITY": ""}),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "default visibility"):
+                case_tools.sync_verified_orcid_works()
+
+        open_url.assert_called_once()
 
     def test_member_api_write_requires_explicit_confirmation(self):
         with self.assertRaises(PermissionError):

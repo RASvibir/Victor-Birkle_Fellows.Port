@@ -36,6 +36,7 @@ jobs:
       - name: Publish missing verified works only
         env:
           ORCID_MEMBER_TOKEN: ${{ secrets.ORCID_MEMBER_TOKEN }}
+          ORCID_DEFAULT_VISIBILITY: ${{ vars.ORCID_DEFAULT_VISIBILITY }}
         run: |
           uv run python -c "
           import sys

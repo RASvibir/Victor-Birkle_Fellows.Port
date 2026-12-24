@@ -287,6 +287,11 @@ def _publish_verified_cases(verified: list[dict]) -> dict:
             "verified_case_count": len(verified),
         }
 
+    if os.getenv("ORCID_DEFAULT_VISIBILITY", "").casefold() != "public":
+        raise RuntimeError(
+            "Set the ORCID account's default visibility to Everyone, then set the "
+            "ORCID_DEFAULT_VISIBILITY Actions variable to 'public' to confirm."
+        )
     token = os.getenv("ORCID_MEMBER_TOKEN")
     if not token:
         raise RuntimeError(
