@@ -1,9 +1,16 @@
 import json
 import re
 from pathlib import Path
-from mcp.server import MCPServer
-
-mcp = MCPServer("case-study-steward")
+try:
+    from mcp.server import MCPServer
+    mcp = MCPServer("case-study-steward")
+except ModuleNotFoundError:
+    class _NoOpMCP:
+        def tool(self):
+            return lambda fn: fn
+        def run(self, **kwargs):
+            raise RuntimeError("Install the 'mcp' package to run case_tools.py as an MCP server.")
+    mcp = _NoOpMCP()
 CASES_PATH = Path("research/case-studies/cases.json")
 BIB_OUT = Path("portfolio_orcid_mcp/exports/orcid_works.bib")
 
