@@ -34,7 +34,15 @@ jobs:
               }
             }
           prompt: |
-            Read research/case-studies/GEMINI_HANDOFF.md and research/case-studies/cases.json first. Review each report and any evidence explicitly provided in the repository. Update only report files and research/case-studies/orcid-intake.json. Use only the read-only MCP tools list_case_progression and validate_case_report. Follow the handoff's evidence, measurement, citation, and ORCID intake contracts. Do not invent first-party metrics, change case identity/status/ORCID eligibility, or access ORCID APIs. Do not call MCP sync/export or Member API tools. If evidence is insufficient, leave the claim unmeasured and state the missing input in the report; do not make unsupported changes.
+            Act as a careful evidence editor, not a product marketer. Read research/case-studies/GEMINI_HANDOFF.md, cases.json, updates.md, and all five reports before editing. Review every case against newly supplied, source-backed evidence; this workflow has no direct access to product analytics dashboards, so use only repository evidence or data explicitly supplied for this run.
+
+            Update only a report when new evidence materially changes it. Preserve its existing structure, verified facts, identity/status fields, and infrastructure claims. Never rewrite a whole report for style, turn an absent measurement into zero, infer traffic/conversion/retention/revenue, or treat an external benchmark as a product result. If no new evidence exists, leave the report unchanged; identify missing inputs in your final run summary rather than repeating boilerplate in the report. Add a concise dated interval note only when it records a real new finding.
+
+            For each first-party metric you add, state the value and unit, UTC observation window, numerator/denominator or sample size, source path or supplied source, collection method, comparison baseline if available, and caveats. Use a compact table with columns Metric, Result, UTC window, Sample/denominator, Source and method, and Caveats. Distinguish observed values from interpretation. For external benchmarks, use only sourced material already recorded in updates.md; label it external, cite the source, state applicability/limits, and do not claim a case meets it.
+
+            Keep ORCID intake limited to cases that remain unverified and meet the handoff's evidence gate. Copy identity fields exactly from cases.json; require two distinct HTTPS sources that appear under the report's Sources/References section; set review_status to pending_human_review. Never mark a case verified, edit cases.json, call an ORCID API, or call MCP sync/export/Member API tools. Use only read-only MCP tools list_case_progression and validate_case_report. Follow the allowlisted output paths exactly.
+
+            Finish with a concise run summary in your response, not a new file: cases reviewed; report files changed and the evidence added; missing first-party inputs by case; any ORCID candidates queued for human review; and explicitly state when no new evidence was available.
       - name: Validate report and ORCID intake outputs and enforce file allowlist
         run: |
           python - <<'PY'

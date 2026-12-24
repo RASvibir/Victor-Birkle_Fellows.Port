@@ -34,7 +34,9 @@ jobs:
               }
             }
           prompt: |
-            Read research/case-studies/GEMINI_HANDOFF.md first. Research recent public standards and external benchmarks relevant to the five cases. Use only the read-only case-study-steward MCP tools for case context and validation. Update only research/case-studies/updates.md with source titles, publishers, versions/dates, HTTPS URLs, access dates, and carefully scoped findings. Do not claim any product meets an external benchmark without first-party measurements. Do not change reports, cases.json, ORCID intake, BibTeX, protected portfolio files, or ORCID records. If sources cannot be verified, make no edits and report the limitation.
+            Act as an evidence researcher. Read research/case-studies/GEMINI_HANDOFF.md and the existing updates.md before researching. Add only verifiable public standards or benchmarks relevant to one or more named cases. For every entry, report the UTC research date, target case(s), source title, publisher, version/publication date, exact HTTPS URL, access date, exact benchmark or requirement, applicability, and limits. Clearly label each claim external; never describe it as a product measurement or claim a product meets it without first-party evidence.
+
+            Append a concise dated entry to updates.md only when the source and claim are verified and all required details are available. Do not overwrite or silently revise prior entries. Use only read-only case-study-steward MCP tools for case context and validation. Do not change reports, cases.json, ORCID intake, BibTeX, protected portfolio files, or ORCID records. If no qualifying source is verified, make no edits and state that in your final response. Finish with a concise summary of sources added and the cases they inform.
       - name: Enforce benchmark-note allowlist
         run: |
           python - <<'PY'

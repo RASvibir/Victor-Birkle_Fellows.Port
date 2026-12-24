@@ -7,8 +7,8 @@ _Operating snapshot: 2026-12-24_
 - Production `main` contains the five-case architecture and ORCID publisher. The GitHub Pages deployment for the merge completed successfully.
 - `cases.json` remains authoritative for all five cases. Only `case-myrizzume` is currently marked `verified` and `orcid_published`; the other four cases remain unverified.
 - `orcid-publish.yml` can create missing works only for verified cases with passing reports. It checks public ORCID works by title and URL, and never edits or deletes existing works.
-- The publisher and case check-in runs after the merge ended `action_required` without jobs or logs. No ORCID write has run.
-- The ORCID account's default visibility was not changed or verified. The session could not reach ORCID settings, and could not inspect or set repository Actions secrets/variables.
+- The publisher and case check-in runs initially ended `action_required`. After approval, the case check-in completed successfully. The publisher also completed successfully but created no works: the existing MyRizzume URL matched and was skipped.
+- In the successful publisher run, `ORCID_MEMBER_TOKEN` and `ORCID_DEFAULT_VISIBILITY` were present as empty values. No ORCID write was attempted. The ORCID account's default visibility was not verified, and no Gemini workflow run has yet confirmed that `GEMINI_API_KEY` is configured.
 - Publisher activation requires the account default visibility set to Everyone, repository variable `ORCID_DEFAULT_VISIBILITY=public`, and repository Actions secret `ORCID_MEMBER_TOKEN` from an authorized ORCID 3-legged OAuth token with `/activities/update`.
 
 ## Schedule and workflow roles
@@ -47,6 +47,12 @@ Use only repository evidence or first-party data explicitly supplied for the run
 ```
 
 Keep the raw source path or query, time window, denominator, and known limitations with every reported number. If a value or its provenance is absent, leave it unmeasured and state exactly what input is missing. Do not add PII, raw user submissions, credentials, API keys, or access tokens.
+
+### Reporting format
+
+Before editing, compare the existing report with the new evidence. Preserve its structure and prior verified findings; append a dated interval note only for a material new result. A first-party measurement should use a compact table with: **Metric**, **Result**, **UTC window**, **Sample/denominator**, **Source and method**, and **Caveats**. Keep observed values separate from interpretation. If there is no new evidence, leave the report unchanged and list the missing inputs in the Gemini run summary instead of repeating boilerplate. Never report a missing value as zero.
+
+The biweekly run summary belongs in the Gemini run response, not a new repository file. It should name cases reviewed, report paths changed and evidence added, missing inputs by case, ORCID candidates queued for human review, and whether no new evidence was available. The monthly benchmark summary should list sources added and the cases they inform.
 
 ### Case-specific inputs to request
 
